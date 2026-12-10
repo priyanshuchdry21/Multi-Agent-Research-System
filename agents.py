@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Model setup
-llm =  ChatGoogleGenerativeAI(model="gemini-3.6-flash")
+llm =  ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
 
 # 1st agent - Search
 def build_search_agent():
