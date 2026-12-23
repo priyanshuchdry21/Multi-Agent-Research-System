@@ -10,6 +10,25 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+# UI theme is independent of the browser's native Streamlit theme.
+# Both modes use opaque, high-contrast input colors.
+theme = st.radio("Appearance", ["Dark", "Light"], horizontal=True, key="appearance")
+palette = (
+    {
+        "bg": "#0a0a0f", "surface": "#17171f", "text": "#f0ebe0",
+        "muted": "#b4aea5", "border": "#51443a", "accent": "#ff9a4d",
+        "success": "#50c878", "placeholder": "#aaa49e", "glow": "rgba(255,140,50,.20)",
+    }
+    if theme == "Dark" else
+    {
+        "bg": "#faf8f5", "surface": "#ffffff", "text": "#23212a",
+        "muted": "#625b55", "border": "#c8b9ad", "accent": "#a8440b",
+        "success": "#187341", "placeholder": "#726b65", "glow": "rgba(168,68,11,.15)",
+    }
+)
+theme_vars = ";".join(f"--rm-{key}:{value}" for key, value in palette.items())
+st.markdown(f"<style>.stApp {{{theme_vars};}}</style>", unsafe_allow_html=True)
+
 # ── Custom CSS ────────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
@@ -18,7 +37,7 @@ st.markdown("""
 /* ── Reset & base ── */
 html, body, [class*="css"] {
     font-family: 'DM Sans', sans-serif;
-    color: #e8e4dc;
+    color: var(--rm-text);
 }
 
 .stApp {
@@ -286,6 +305,78 @@ details summary {
     margin-top: 3rem;
     letter-spacing: 0.08em;
 }
+
+/* Theme-aware UI: keep input, typed text, placeholders and content in sync. */
+.stApp {
+    background-color: var(--rm-bg);
+    color: var(--rm-text);
+
+}
+.stApp [data-testid="stMainBlockContainer"],
+.stApp [data-testid="stMarkdownContainer"],
+.stApp [data-testid="stMarkdownContainer"] :is(p, li, h1, h2, h3, h4, h5, h6, strong, blockquote),
+.stApp [data-testid="stWidgetLabel"] p,
+.stApp [data-testid="stRadio"] label p {
+    color: var(--rm-text);
+}
+.stApp .hero h1, .stApp .step-title, .stApp .section-heading {
+    color: var(--rm-text);
+}
+.stApp .hero-eyebrow, .stApp .hero h1 span, .stApp .step-num,
+.stApp .status-running, .stApp .result-panel-title, .stApp .panel-label.orange {
+    color: var(--rm-accent);
+}
+.stApp .hero-sub, .stApp .notice, .stApp .status-waiting,
+.stApp .step-card > div:not(.step-header), .stApp details summary {
+    color: var(--rm-muted) !important;
+}
+.stApp .status-done, .stApp .panel-label.green {
+    color: var(--rm-success);
+}
+.stApp .step-card, .stApp .result-panel, .stApp .report-panel, .stApp .feedback-panel,
+.stApp .input-card, .stApp [data-testid="stExpander"] details {
+    background: var(--rm-surface);
+    border-color: var(--rm-border);
+}
+.stApp .result-content {
+    color: var(--rm-text);
+}
+.stApp [data-testid="stTextInput"] [data-baseweb="input"],
+.stApp [data-testid="stTextInput"] [data-baseweb="base-input"] {
+    background: var(--rm-surface) !important;
+    border-color: var(--rm-border) !important;
+    border-radius: 10px;
+}
+.stApp [data-testid="stTextInput"] input {
+    background: var(--rm-surface) !important;
+    color: var(--rm-text) !important;
+    -webkit-text-fill-color: var(--rm-text) !important;
+    caret-color: var(--rm-accent) !important;
+    border: 1px solid var(--rm-border) !important;
+}
+.stApp [data-testid="stTextInput"] input::placeholder {
+    color: var(--rm-placeholder) !important;
+    -webkit-text-fill-color: var(--rm-placeholder) !important;
+    opacity: 1;
+}
+.stApp [data-testid="stTextInput"] input:focus {
+    border-color: var(--rm-accent) !important;
+    box-shadow: 0 0 0 3px var(--rm-glow) !important;
+}
+.stApp [data-testid="stTextInput"] [data-testid="stWidgetLabel"] p {
+    color: var(--rm-accent);
+}
+.stApp .stButton > button [data-testid="stMarkdownContainer"] p {
+    color: #0a0a0f !important;
+}
+.stApp [data-testid="stRadio"] [role="radiogroup"] label {
+    color: var(--rm-text);
+}
+.stApp [data-testid="stDownloadButton"] button {
+    background: var(--rm-surface);
+    color: var(--rm-text);
+    border-color: var(--rm-border);
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -306,7 +397,7 @@ def step_card(num: str, title: str, state: str, desc: str = ""):
             <span class="step-title">{title}</span>
             <span class="step-status {cls}">{label}</span>
         </div>
-        {"<div style='font-size:0.82rem;color:#706860;margin-top:0.3rem;'>"+desc+"</div>" if desc else ""}
+        {"<div style='font-size:0.82rem;color:var(--rm-muted);margin-top:0.3rem;'>"+desc+"</div>" if desc else ""}
     </div>
     """, unsafe_allow_html=True)
 
@@ -346,18 +437,18 @@ with col_input:
     # Example chips
     st.markdown("""
     <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.5rem;">
-        <span style="font-family:'DM Mono',monospace;font-size:0.68rem;color:#605850;letter-spacing:0.1em;">TRY →</span>
+        <span style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--rm-muted);letter-spacing:0.1em;">TRY →</span>
     """, unsafe_allow_html=True)
     examples = ["LLM agents 2025", "CRISPR gene editing", "Fusion energy progress"]
     for ex in examples:
         st.markdown(f"""
         <span style="
-            background:rgba(255,255,255,0.04);
-            border:1px solid rgba(255,255,255,0.08);
+            background:var(--rm-surface);
+            border:1px solid var(--rm-border);
             border-radius:6px;
             padding:0.25rem 0.7rem;
             font-size:0.75rem;
-            color:#a09890;
+            color:var(--rm-muted);
             font-family:'DM Sans',sans-serif;
             cursor:default;
         ">{ex}</span>
