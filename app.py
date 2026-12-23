@@ -10,24 +10,26 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# UI theme is independent of the browser's native Streamlit theme.
-# Both modes use opaque, high-contrast input colors.
-theme = st.radio("Appearance", ["Dark", "Light"], horizontal=True, key="appearance")
-palette = (
-    {
-        "bg": "#0a0a0f", "surface": "#17171f", "text": "#f0ebe0",
-        "muted": "#b4aea5", "border": "#51443a", "accent": "#ff9a4d",
-        "success": "#50c878", "placeholder": "#aaa49e", "glow": "rgba(255,140,50,.20)",
-    }
-    if theme == "Dark" else
-    {
-        "bg": "#faf8f5", "surface": "#ffffff", "text": "#23212a",
-        "muted": "#625b55", "border": "#c8b9ad", "accent": "#a8440b",
-        "success": "#187341", "placeholder": "#726b65", "glow": "rgba(168,68,11,.15)",
-    }
+# Follow the visitor’s device theme automatically; no visible theme control.
+dark_palette = {
+    "bg": "#0a0a0f", "surface": "#17171f", "text": "#f0ebe0",
+    "muted": "#b4aea5", "border": "#51443a", "accent": "#ff9a4d",
+    "success": "#50c878", "placeholder": "#aaa49e", "glow": "rgba(255,140,50,.20)",
+}
+light_palette = {
+    "bg": "#faf8f5", "surface": "#ffffff", "text": "#23212a",
+    "muted": "#625b55", "border": "#c8b9ad", "accent": "#a8440b",
+    "success": "#187341", "placeholder": "#726b65", "glow": "rgba(168,68,11,.15)",
+}
+
+def palette_css(palette):
+    return ";".join(f"--rm-{key}:{value}" for key, value in palette.items())
+
+theme_css = (
+    f".stApp {{{palette_css(dark_palette)}; color-scheme:dark;}}"
+    f"@media (prefers-color-scheme: light) {{.stApp {{{palette_css(light_palette)}; color-scheme:light;}}}}"
 )
-theme_vars = ";".join(f"--rm-{key}:{value}" for key, value in palette.items())
-st.markdown(f"<style>.stApp {{{theme_vars};}}</style>", unsafe_allow_html=True)
+st.markdown(f"<style>{theme_css}</style>", unsafe_allow_html=True)
 
 # ── Custom CSS ────────────────────────────────────────────────────────────────
 st.markdown("""
@@ -376,6 +378,26 @@ details summary {
     background: var(--rm-surface);
     color: var(--rm-text);
     border-color: var(--rm-border);
+}
+
+.stApp [data-testid="stTextInput"] [data-testid="InputInstructions"],
+.stApp [data-testid="stTextInput"] small {
+    color: var(--rm-muted) !important;
+}
+@media (max-width: 640px) {
+    .stApp .block-container { padding: 1.15rem 1rem 2rem; }
+    .stApp .hero { padding: 1.4rem 0 1rem; }
+    .stApp .hero h1 { font-size: clamp(1.8rem, 9vw, 3rem); overflow-wrap: anywhere; }
+    .stApp .hero-sub { font-size: .95rem; }
+    .stApp .step-card { padding: 1rem; }
+    .stApp .report-panel, .stApp .feedback-panel, .stApp .result-panel { padding: 1rem; }
+    .stApp [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
+    .stApp [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .stApp [data-testid="stTextInput"] input { font-size: 16px !important; }
 }
 </style>
 """, unsafe_allow_html=True)
