@@ -2,6 +2,12 @@
 
 > AI-powered autonomous research assistant built with **LangGraph, LangChain, Streamlit, and Large Language Models (LLMs)**.
 
+## 🚀 Live Demo
+
+**[Open ResearchMind — Live Streamlit App](https://researchmind-ai-system.streamlit.app/)**
+
+Try a suggested topic or enter your own research query, then download the generated report as a PDF.
+
 ![Python](https://img.shields.io/badge/Python-3.11-blue?style=for-the-badge&logo=python)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 ![LangChain](https://img.shields.io/badge/LangChain-AI-green?style=for-the-badge)
@@ -30,7 +36,8 @@ The project demonstrates how **Multi-Agent AI Systems** can solve complex tasks 
 - ⚡ Modern Streamlit UI
 - 🤖 Gemini & Groq LLM Support
 - 🔄 Multi-Agent Workflow using LangGraph
-- 📥 Download Research Report
+- 📥 Download Research Report (PDF)
+- ⚡ One-tap suggested topics
 - 🎯 Structured AI Pipeline
 
 ---
@@ -82,6 +89,7 @@ ResearchMind/
 ├── agents.py
 ├── pipeline.py
 ├── tools.py
+├── report_pdf.py
 ├── requirements.txt
 ├── .gitignore
 ├── tests/
@@ -136,3 +144,13 @@ Example
 
 ```env
 GOOGLE_API_KEY=YOUR_GOOGLE_API_KEY
+TAVILY_API_KEY=YOUR_TAVILY_API_KEY
+```
+
+Run locally:
+
+```bash
+streamlit run app.py
+```
+
+Keep your `.env` private; never commit API keys.
