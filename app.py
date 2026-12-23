@@ -409,14 +409,37 @@ details summary {
     width:fit-content!important;max-width:100%!important;
 }
 .stApp .st-key-suggestion_chips button {
-    background:var(--rm-surface)!important;color:var(--rm-muted)!important;
+    background:var(--rm-surface)!important;color:var(--rm-text)!important;
     border:1px solid var(--rm-border)!important;border-radius:6px!important;
     padding:.35rem .7rem!important;box-shadow:none!important;
     font-family:'DM Sans',sans-serif!important;font-weight:500!important;
     font-size:.75rem!important;letter-spacing:0!important;width:auto!important;
     min-height:34px!important;cursor:pointer!important;
 }
-.stApp .st-key-suggestion_chips button p {color:var(--rm-muted)!important;font-size:.75rem!important}
+/* Override the original orange primary-button black text on suggestions only.
+   Keep the labels readable even while Streamlit disables the buttons during a run. */
+.stApp .st-key-suggestion_chips .stButton > button,
+.stApp .st-key-suggestion_chips .stButton > button [data-testid="stMarkdownContainer"],
+.stApp .st-key-suggestion_chips .stButton > button [data-testid="stMarkdownContainer"] p,
+.stApp .st-key-suggestion_chips .stButton > button p,
+.stApp .st-key-suggestion_chips .stButton > button span {
+    color:var(--rm-text)!important;
+    -webkit-text-fill-color:var(--rm-text)!important;
+    opacity:1!important;
+}
+.stApp .st-key-suggestion_chips .stButton > button:disabled {
+    background:var(--rm-surface)!important;
+    opacity:1!important;
+    border-color:var(--rm-border)!important;
+    cursor:not-allowed!important;
+}
+.stApp .st-key-suggestion_chips .stButton > button:disabled [data-testid="stMarkdownContainer"] p,
+.stApp .st-key-suggestion_chips .stButton > button:disabled span {
+    color:var(--rm-text)!important;
+    -webkit-text-fill-color:var(--rm-text)!important;
+    opacity:1!important;
+}
+.stApp .st-key-suggestion_chips button p {font-size:.75rem!important}
 .stApp .st-key-suggestion_chips button:hover {border-color:var(--rm-accent)!important;transform:none!important;box-shadow:none!important}
 .stApp .st-key-suggestion_chips button:focus-visible {outline:2px solid var(--rm-accent)!important;outline-offset:2px!important}
 </style>
