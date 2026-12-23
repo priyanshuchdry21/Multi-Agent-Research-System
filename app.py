@@ -1,5 +1,6 @@
 import streamlit as st
 import time
+from report_pdf import make_report_pdf
 from agents import build_reader_agent, build_search_agent, writer_chain, critic_chain
 
 # ── Page config ──────────────────────────────────────────────────────────────
@@ -399,6 +400,25 @@ details summary {
     }
     .stApp [data-testid="stTextInput"] input { font-size: 16px !important; }
 }
+
+/* Original suggested-topic chips: same colors, now clickable. */
+.stApp .st-key-suggestion_chips div[data-testid="stVerticalBlock"] {
+    display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:.5rem!important;
+}
+.stApp .st-key-suggestion_chips div[data-testid="stElementContainer"] {
+    width:fit-content!important;max-width:100%!important;
+}
+.stApp .st-key-suggestion_chips button {
+    background:var(--rm-surface)!important;color:var(--rm-muted)!important;
+    border:1px solid var(--rm-border)!important;border-radius:6px!important;
+    padding:.35rem .7rem!important;box-shadow:none!important;
+    font-family:'DM Sans',sans-serif!important;font-weight:500!important;
+    font-size:.75rem!important;letter-spacing:0!important;width:auto!important;
+    min-height:34px!important;cursor:pointer!important;
+}
+.stApp .st-key-suggestion_chips button p {color:var(--rm-muted)!important;font-size:.75rem!important}
+.stApp .st-key-suggestion_chips button:hover {border-color:var(--rm-accent)!important;transform:none!important;box-shadow:none!important}
+.stApp .st-key-suggestion_chips button:focus-visible {outline:2px solid var(--rm-accent)!important;outline-offset:2px!important}
 </style>
 """, unsafe_allow_html=True)
 
@@ -430,6 +450,14 @@ for key in ("results", "running", "done"):
         st.session_state[key] = {} if key == "results" else False
 
 
+# Click a suggestion to run the original pipeline immediately.
+def start_suggested_research(topic):
+    st.session_state.topic_input = topic
+    st.session_state.active_topic = topic
+    st.session_state.results = {}
+    st.session_state.running = True
+    st.session_state.done = False
+
 # ── Hero ──────────────────────────────────────────────────────────────────────
 st.markdown("""
 <div class="hero">
@@ -453,29 +481,17 @@ with col_input:
         placeholder="e.g. Quantum computing breakthroughs in 2025",
         key="topic_input",
         label_visibility="visible",
+        disabled=st.session_state.running,
     )
-    run_btn = st.button("⚡  Run Research Pipeline", use_container_width=True)
+    run_btn = st.button("⚡  Run Research Pipeline", use_container_width=True, disabled=st.session_state.running)
 
-    # Example chips
-    st.markdown("""
-    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.5rem;">
-        <span style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--rm-muted);letter-spacing:0.1em;">TRY →</span>
-    """, unsafe_allow_html=True)
+    # Original example chips, now genuine one-tap search controls.
+    st.markdown('<span style="font-family:DM Mono,monospace;font-size:0.68rem;color:var(--rm-muted);letter-spacing:0.1em;">TRY →</span>', unsafe_allow_html=True)
     examples = ["LLM agents 2025", "CRISPR gene editing", "Fusion energy progress"]
-    for ex in examples:
-        st.markdown(f"""
-        <span style="
-            background:var(--rm-surface);
-            border:1px solid var(--rm-border);
-            border-radius:6px;
-            padding:0.25rem 0.7rem;
-            font-size:0.75rem;
-            color:var(--rm-muted);
-            font-family:'DM Sans',sans-serif;
-            cursor:default;
-        ">{ex}</span>
-        """, unsafe_allow_html=True)
-    st.markdown("</div>", unsafe_allow_html=True)
+    with st.container(key="suggestion_chips"):
+        for i, ex in enumerate(examples):
+            st.button(ex, key=f"suggest_{i}", on_click=start_suggested_research,
+                      args=(ex,), disabled=st.session_state.running, use_container_width=False)
 
 with col_pipeline:
     st.markdown('<div class="section-heading">Pipeline</div>', unsafe_allow_html=True)
@@ -484,7 +500,7 @@ with col_pipeline:
     done = st.session_state.done
 
     def s(step):
-        if not r:
+        if not r and not st.session_state.running:
             return "waiting"
         steps = ["search", "reader", "writer", "critic"]
         idx = steps.index(step)
@@ -510,6 +526,7 @@ if run_btn:
     if not topic.strip():
         st.warning("Please enter a research topic first.")
     else:
+        st.session_state.active_topic = topic.strip()
         st.session_state.results = {}
         st.session_state.running = True
         st.session_state.done = False
@@ -517,7 +534,7 @@ if run_btn:
 
 if st.session_state.running and not st.session_state.done:
     results = {}
-    topic_val = st.session_state.topic_input
+    topic_val = st.session_state.get("active_topic", st.session_state.topic_input)
 
     # ── Step 1: Search ──
     with st.spinner("🔍  Search Agent is working…"):
@@ -595,10 +612,11 @@ if r:
 
         # Download
         st.download_button(
-            label="⬇  Download Report (.md)",
-            data=r["writer"],
-            file_name=f"research_report_{int(time.time())}.md",
-            mime="text/markdown",
+            label="⬇  Download Report (PDF)",
+            data=make_report_pdf(st.session_state.get("active_topic", st.session_state.topic_input), r["writer"]),
+            file_name=f"research_report_{int(time.time())}.pdf",
+            mime="application/pdf",
+            on_click="ignore",
         )
 
     # Critic feedback
